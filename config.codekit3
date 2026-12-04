@@ -9,6 +9,14 @@
   ],
   "creatorBuild" : "34214",
   "files" : {
+    "\/.editorconfig" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/.editorconfig",
+      "oF" : 0
+    },
     "\/.gitignore" : {
       "cB" : 0,
       "ft" : 8192,
@@ -42,7 +50,7 @@
       "ma" : 0,
       "mi" : 1,
       "oA" : 0,
-      "oAP" : "\/js\/datepicker.js",
+      "oAP" : "\/test\/js\/datepicker.js",
       "oF" : 2,
       "sC" : 0,
       "tS" : 0
@@ -62,36 +70,11 @@
       "pg" : 0,
       "sct" : 0
     },
-    "\/test\/css\/datepicker.css" : {
-      "aP" : 1,
-      "bl" : 0,
-      "ci" : 0,
-      "co" : 0,
-      "ft" : 16,
-      "ma" : 0,
+    "\/test" : {
+      "ft" : 65536,
       "oA" : 1,
-      "oAP" : "\/test\/css\/datepicker-min.css",
-      "oF" : 0,
-      "pg" : 0
-    },
-    "\/test\/index.html" : {
-      "cB" : 0,
-      "ft" : 8192,
-      "hM" : 0,
-      "oA" : 0,
-      "oAP" : "\/test\/index.html",
+      "oAP" : "\/test",
       "oF" : 0
-    },
-    "\/test\/js\/datepicker.js" : {
-      "bF" : 0,
-      "ft" : 64,
-      "ma" : 0,
-      "mi" : 1,
-      "oA" : 1,
-      "oAP" : "\/test\/js\/datepicker-min.js",
-      "oF" : 0,
-      "sC" : 3,
-      "tS" : 0
     }
   },
   "hooks" : [
@@ -1826,7 +1809,7 @@
       "ENVIRONMENT:::$NODE_ENV"
     ],
     "rollupTreeshakingEnabled" : 1,
-    "skippedFoldersString" : "log, _logs, logs, _cache, cache, .idea, \/storage\/framework\/sessions, node_modules",
+    "skippedFoldersString" : "cache,log,_logs,\/storage\/framework\/sessions,.idea,node_modules,_cache,\/test,logs",
     "sourceFolderName" : "src",
     "susyVersion" : 3,
     "tsAllowSyntheticDefaultImports" : 0,
