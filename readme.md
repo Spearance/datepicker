@@ -74,13 +74,13 @@
 | `onChange` | `function` | `null` | Колбэк при фактическом изменении: `(iso, date) => {}` |
 | `onDateChange` | `function` | `null` | Колбэк при выборе/изменении: `(iso, date, hiddenInput) => {}` |
 | `locale` | `string` | `'ru-RU'` | Резерв (пока не используется внутри логики) |
-| `firstDayOfWeek` | `number` | `1` | Первый день недели: `0` — Вс, `1` — Пн, ... |
+| `firstDayOfWeek` | `number` | `1` | Первый день недели: `0` — Вс, `1` — Пн |
 
 ### Форматы `minDate` / `maxDate` / `defaultDate`
 
 - **`Date`** — используется как есть, время обрезается до начала дня.
 - **`'YYYY-MM-DD'`** — парсится как локальная дата.
-- **`'+N'` / `'-N'`** — смещение от сегодня на N дней (`'+7'` = через неделю, `'-30'` = месяц назад).
+- **`'+N'` / `'-N'`** — смещение от сегодня на N дней (`'+7'` = через неделю, `'-30'` = 30 дней назад).
 
 ```js
 new DatePicker(input, {
@@ -113,62 +113,50 @@ new DatePicker(input, {
 
 ### Методы инстанса
 
-#### `new DatePicker(inputElement, userConfig?)`
-Создать инстанс. Бросает `TypeError`, если передан не `HTMLInputElement`.
+**`new DatePicker(inputElement, userConfig?)`** — создать инстанс. Бросает `TypeError`, если передан не `HTMLInputElement`.
 
-#### `picker.open()`
-Программно открыть календарь. Не работает, если поле `disabled` или `readonly`, либо если инстанс уже уничтожен. Если исходный `<input>` выпал из DOM, метод вызывает `destroy()`.
+**`picker.open()`** — программно открыть календарь. Не работает, если поле `disabled` или `readonly`, либо если инстанс уже уничтожен. Если исходный `<input>` выпал из DOM, метод вызывает `destroy()`.
 
 Защищено от «самозакрытия»: клик, вызвавший `open()` из внешней кнопки, не закроет календарь в том же тике (флаг `#justOpened` + `setTimeout(0)`).
 
-#### `picker.close()`
-Закрыть календарь. Календарь убирается из `body` (`#unmountCalendar`).
+**`picker.close()`** — закрыть календарь. Календарь убирается из `body` (`#unmountCalendar`).
 
-#### `picker.toggle()`
-Открыть, если закрыт; закрыть, если открыт.
+**`picker.toggle()`** — открыть, если закрыт; закрыть, если открыт.
 
-#### `picker.getValue()`
-Вернуть значение скрытого input — ISO-строку `YYYY-MM-DD` или пустую строку.
+**`picker.getValue()`** — вернуть значение скрытого input — ISO-строку `YYYY-MM-DD` или пустую строку.
 
-#### `picker.getDate()`
-Вернуть `Date` (копию) или `null`.
+**`picker.getDate()`** — вернуть `Date` (копию) или `null`.
 
-#### `picker.setDate(date)`
-Установить дату. Принимает:
-- `Date`,
-- `'DD.MM.YYYY'`,
-- `'YYYY-MM-DD'`,
-- `null` или невалидное значение — очищает поле.
+**`picker.setDate(date)`** — установить дату. Принимает:
+	- `Date`,
+	- `'DD.MM.YYYY'`,
+	- `'YYYY-MM-DD'`,
+	- `null` или невалидное значение — очищает поле.
 
 Значение вне `minDate`/`maxDate` игнорируется. После установки вызываются `syncInputs()` и `onChange` (если календарь открыт — перерисовывается).
 
-#### `picker.destroy()`
-Полностью разобрать инстанс:
-- закрыть календарь,
-- отключить внутренние `MutationObserver`,
-- снять `beforeinput`-слушатель,
-- удалить календарь из `body`,
-- вернуть исходный `<input>` на место в DOM (если wrapper ещё в дереве),
-- удалить `ui-date--initialized`, `ui-date--picker-only`, `data-ui-date`,
-- удалить инстанс из статического реестра.
+**`picker.destroy()`** — Полностью разобрать инстанс:
+	- закрыть календарь,
+	- отключить внутренние `MutationObserver`,
+	- снять `beforeinput`-слушатель,
+	- удалить календарь из `body`,
+	- вернуть исходный `<input>` на место в DOM (если wrapper ещё в дереве),
+	- удалить `ui-date--initialized`, `ui-date--picker-only`, `data-ui-date`,
+	- удалить инстанс из статического реестра.
 
 Идемпотентен: повторный вызов безопасен.
 
-#### `picker.hiddenInput` (геттер)
-Ссылка на скрытый `<input type="hidden">`.
+**`picker.hiddenInput`** (геттер) — ссылка на скрытый `<input type="hidden">`.
 
 ---
 
 ## Статические методы
 
-#### `DatePicker.initAll(userConfig?)`
-Инициализировать все `input.ui-date`, у которых ещё нет инстанса.
+**`DatePicker.initAll(userConfig?)`** — инициализировать все `input.ui-date`, у которых ещё нет инстанса.
 
-#### `DatePicker.destroyAll()`
-Уничтожить все активные инстансы.
+**`DatePicker.destroyAll()`** — уничтожить все активные инстансы.
 
-#### `DatePicker.isAnyOpen()`
-Вернуть `true`, если хотя бы один календарь сейчас открыт. Удобно для модалок, слушающих `Escape`.
+**`DatePicker.isAnyOpen()`** — вернуть `true`, если хотя бы один календарь сейчас открыт. Удобно для модалок, слушающих `Escape`.
 
 ---
 
