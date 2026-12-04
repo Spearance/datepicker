@@ -336,16 +336,19 @@ export default class DatePicker {
 
     prevBtn.addEventListener('click', () => this.#shiftMonth(-1));
     nextBtn.addEventListener('click', () => this.#shiftMonth(1));
-    this.#monthSelect.addEventListener('change', (e) => {
-      this.#currentView.setMonth(parseInt(e.target.value, 10));
-      this.#renderCalendar();
-      this.#focusFirstDay();
-    });
-    this.#yearSelect.addEventListener('change', (e) => {
-      this.#currentView.setFullYear(parseInt(e.target.value, 10));
-      this.#renderCalendar();
-      this.#focusFirstDay();
-    });
+
+		this.#monthSelect.addEventListener('change', (e) => {
+			this.#currentView.setMonth(parseInt(e.target.value, 10));
+			this.#renderCalendar();
+			this.#positionCalendar();
+			this.#focusFirstDay();
+		});
+		this.#yearSelect.addEventListener('change', (e) => {
+			this.#currentView.setFullYear(parseInt(e.target.value, 10));
+			this.#renderCalendar();
+			this.#positionCalendar();
+			this.#focusFirstDay();
+		});
 
     const title = document.createElement('div');
     title.className = 'ui-date-title';
@@ -457,11 +460,12 @@ export default class DatePicker {
     }
   }
 
-  #shiftMonth(delta) {
-    this.#currentView.setMonth(this.#currentView.getMonth() + delta);
-    this.#renderCalendar();
-    this.#focusFirstDay();
-  }
+	#shiftMonth(delta) {
+		this.#currentView.setMonth(this.#currentView.getMonth() + delta);
+		this.#renderCalendar();
+		this.#positionCalendar();
+		this.#focusFirstDay();
+	}
 
   #isPrevDisabled(year, month) {
     if (!this.#minDateObj) return false;
@@ -629,12 +633,12 @@ export default class DatePicker {
   }
 
   #bindDocEvents() {
-    this.#onDocClickBound = (e) => {
-      if (this.#justOpened) return;
-      if (!this.#wrapper.contains(e.target) && !this.#calendar.contains(e.target)) {
-        this.close();
-      }
-    };
+		this.#onDocClickBound = (e) => {
+			if (this.#justOpened) return;
+			const path = e.composedPath();
+			if (path.includes(this.#wrapper) || path.includes(this.#calendar)) return;
+			this.close();
+		};
     this.#onDocKeyBound = (e) => {
       if (e.key !== 'Escape') return;
       this.close();
