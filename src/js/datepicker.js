@@ -11,17 +11,13 @@ const DEFAULT_CONFIG = {
   firstDayOfWeek: 1,
 };
 
-const MONTH_NAMES = [
-  'Январь','Февраль','Март','Апрель','Май','Июнь',
-  'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'
-];
+const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь', 'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
-const MONTH_NAMES_GENITIVE = [
-  'января','февраля','марта','апреля','мая','июня',
-  'июля','августа','сентября','октября','ноября','декабря'
-];
+const MONTH_NAMES_GENITIVE = ['января','февраля','марта','апреля','мая','июня', 'июля','августа','сентября','октября','ноября','декабря'];
 
 const WEEKDAY_SHORT = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+
+const CALENDAR_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
 
 export default class DatePicker {
   #input;
@@ -200,7 +196,7 @@ export default class DatePicker {
     this.#triggerBtn.setAttribute('aria-expanded', 'false');
     this.#triggerBtn.setAttribute('aria-controls', this.#calendarId);
     this.#triggerBtn.setAttribute('tabindex', '-1');
-    this.#triggerBtn.innerHTML = this.#calendarIcon();
+    this.#triggerBtn.innerHTML = CALENDAR_ICON;
 
     this.#input.parentNode.insertBefore(this.#wrapper, this.#input);
     this.#wrapper.append(this.#input, this.#hiddenInput, this.#triggerBtn);
@@ -740,10 +736,6 @@ export default class DatePicker {
 
   #genId(suffix) {
     return `ui-date-${Math.random().toString(36).slice(2, 8)}-${suffix}`;
-  }
-
-  #calendarIcon() {
-    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
   }
 
   static isAnyOpen() {
