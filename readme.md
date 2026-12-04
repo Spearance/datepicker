@@ -431,33 +431,6 @@ $ui-date-transition: 150ms ease;    // общие переходы
   ```css
   :root { --ui-date-z: 99999; }
   ```
-
-### Классы для стилизации
-
-На wrapper:
-- `.ui-date-wrapper`
-- `.is-disabled` — input `disabled`
-- `.is-readonly` — input `readonly`
-- `.is-picker-only` — `allowManualInput: false`
-
-На input:
-- `.ui-date`
-- `.ui-date--initialized` — инстанс создан
-- `.ui-date--picker-only` — только выбор из календаря
-- `.ui-date--invalid` — некорректный ручной ввод
-
-На календаре:
-- `.ui-date-calendar`
-- `.is-open` — открыт
-- `.ui-date-header`, `.ui-date-title`
-- `.ui-date-nav--prev`, `.ui-date-nav--next`
-- `.ui-date-month`, `.ui-date-year`
-- `.ui-date-weekdays`, `.ui-date-weekend`
-- `.ui-date-days`
-- `.ui-date-day`
-- `.is-today`, `.is-selected`, `.is-disabled`, `.ui-date-day--empty`
-- `.ui-date-focus-trap`
-
 ---
 
 ## Ограничения и известные особенности
