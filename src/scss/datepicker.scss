@@ -24,7 +24,6 @@ $ui-date-transition: 150ms ease;
     font-size: 15px;
     line-height: 1.4;
     color: $ui-date-text;
-    // background: $ui-date-bg;
     border: 1px solid $ui-date-border;
     border-radius: $ui-date-radius;
     outline: none;
@@ -34,11 +33,6 @@ $ui-date-transition: 150ms ease;
       color: #9ca3af;
     }
 
-    /*&:focus {
-      border-color: $ui-date-border-focus;
-      box-shadow: 0 0 0 3px rgba($ui-date-primary, 0.15);
-    }*/
-
     &:disabled {
       background: #f3f4f6;
       color: $ui-date-text-muted;
@@ -46,12 +40,18 @@ $ui-date-transition: 150ms ease;
     }
 
     &[readonly]:not(:disabled) {
+      background: #f3f4f6;
+      color: $ui-date-text-muted;
+      cursor: default;
+    }
+
+    &.ui-date--picker-only:not(:disabled):not([readonly]) {
       background: #f9fafb;
       cursor: pointer;
+      caret-color: transparent;
     }
   }
 
-  // Состояния
   &.is-disabled {
     opacity: 0.6;
     pointer-events: none;
@@ -64,6 +64,14 @@ $ui-date-transition: 150ms ease;
   &.is-readonly {
     .ui-date-trigger {
       cursor: default;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+  }
+
+  &.is-picker-only {
+    .ui-date-trigger {
+      cursor: pointer;
     }
   }
 }

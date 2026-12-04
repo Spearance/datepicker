@@ -35,6 +35,7 @@ export default class DatePicker {
   #selectedDate;
   #isOpen = false;
   #isDestroyed = false;
+  #justOpened = false;
   #today;
   #minDateObj = null;
   #maxDateObj = null;
@@ -48,6 +49,8 @@ export default class DatePicker {
   #onDocKeyBound;
   #onRepositionBound;
   #lastFiredISO = null;
+  #clippingAncestors = [];
+  #onBeforeInputBound = null;
 
   static #instances = new Set();
   static #cleanupObserver = null;
@@ -76,22 +79,25 @@ export default class DatePicker {
   open() {
     if (this.#isDestroyed) return;
     if (!this.#input.isConnected) { this.destroy(); return; }
-    if (this.#input.disabled || this.#input.readOnly) return;
+    if (this.#input.disabled) return;
+    if (this.#input.readOnly) return;
     if (this.#isOpen) return;
-  
+
     this.#isOpen = true;
-  
+    this.#justOpened = true;
+
     this.#mountCalendar();
     this.#calendar.hidden = false;
     this.#renderCalendar();
     this.#positionCalendar();
     this.#calendar.classList.add('is-open');
     this.#triggerBtn.setAttribute('aria-expanded', 'true');
+
+    this.#cacheClippingAncestors();
+    this.#bindDocEvents();
     this.#focusFirstDay();
-  
-    queueMicrotask(() => {
-      if (this.#isOpen) this.#bindDocEvents();
-    });
+
+    setTimeout(() => { this.#justOpened = false; }, 0);
   }
 
   close() {
@@ -102,6 +108,7 @@ export default class DatePicker {
     this.#triggerBtn.setAttribute('aria-expanded', 'false');
     this.#unbindDocEvents();
     this.#unmountCalendar();
+    this.#clippingAncestors = [];
   }
 
   toggle() { this.#isOpen ? this.close() : this.open(); }
@@ -128,6 +135,11 @@ export default class DatePicker {
     this.close();
     this.#observer?.disconnect();
 
+    if (this.#onBeforeInputBound) {
+      this.#input.removeEventListener('beforeinput', this.#onBeforeInputBound);
+      this.#onBeforeInputBound = null;
+    }
+
     if (this.#calendar) {
       this.#calendar.remove();
       this.#calendar = null;
@@ -142,7 +154,7 @@ export default class DatePicker {
       this.#wrapper.remove();
     }
 
-    this.#input.classList.remove('ui-date--initialized');
+    this.#input.classList.remove('ui-date--initialized', 'ui-date--picker-only');
     this.#input.removeAttribute('data-ui-date');
     DatePicker.#instances.delete(this);
 
@@ -163,8 +175,10 @@ export default class DatePicker {
     this.#parseInitialValue();
 
     if (!this.#config.allowManualInput) {
-      this.#input.setAttribute('readonly', 'true');
+      this.#input.classList.add('ui-date--picker-only');
       this.#input.style.caretColor = 'transparent';
+      this.#onBeforeInputBound = (e) => e.preventDefault();
+      this.#input.addEventListener('beforeinput', this.#onBeforeInputBound);
     }
 
     this.#bindEvents();
@@ -537,10 +551,11 @@ export default class DatePicker {
       this.toggle();
     });
 
+    this.#input.addEventListener('keydown', (e) => this.#onInputKey(e));
+
     if (this.#config.allowManualInput) {
       this.#input.addEventListener('input', (e) => this.#onManualInput(e));
       this.#input.addEventListener('blur', () => this.#onBlur());
-      this.#input.addEventListener('keydown', (e) => this.#onInputKey(e));
     } else {
       this.#input.addEventListener('click', () => this.open());
     }
@@ -553,6 +568,7 @@ export default class DatePicker {
         }
         if (m.attributeName === 'readonly') {
           this.#wrapper.classList.toggle('is-readonly', this.#input.readOnly);
+          if (this.#input.readOnly) this.close();
         }
       }
     });
@@ -560,6 +576,7 @@ export default class DatePicker {
 
     this.#wrapper.classList.toggle('is-disabled', this.#input.disabled);
     this.#wrapper.classList.toggle('is-readonly', this.#input.readOnly);
+    this.#wrapper.classList.toggle('is-picker-only', !this.#config.allowManualInput);
   }
 
   #onManualInput(e) {
@@ -594,15 +611,30 @@ export default class DatePicker {
   }
 
   #onInputKey(e) {
+    if (e.key === 'Escape') {
+      if (this.#isOpen) this.close();
+      return;
+    }
+
+    if (e.key === 'ArrowDown' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (!this.#isOpen && !this.#input.readOnly && !this.#input.disabled) {
+        e.preventDefault();
+        this.open();
+      }
+      return;
+    }
+
+    if (!this.#config.allowManualInput) return;
+
     if (e.key === 'Enter') {
       const d = this.#parseDisplayDate(this.#input.value);
       if (d && !this.#isOutOfRange(d)) this.#selectDate(d);
     }
-    if (e.key === 'Escape') this.close();
   }
 
   #bindDocEvents() {
     this.#onDocClickBound = (e) => {
+      if (this.#justOpened) return;
       if (!this.#wrapper.contains(e.target) && !this.#calendar.contains(e.target)) {
         this.close();
       }
@@ -614,7 +646,9 @@ export default class DatePicker {
       e.stopImmediatePropagation();
     };
     this.#onRepositionBound = () => {
-      if (this.#isOpen) this.#positionCalendar();
+      if (!this.#isOpen || this.#justOpened) return;
+      if (!this.#isInputInView()) { this.close(); return; }
+      this.#positionCalendar();
     };
 
     document.addEventListener('click', this.#onDocClickBound);
@@ -630,6 +664,39 @@ export default class DatePicker {
       window.removeEventListener('scroll', this.#onRepositionBound, true);
       window.removeEventListener('resize', this.#onRepositionBound);
     }
+  }
+
+  #cacheClippingAncestors() {
+    this.#clippingAncestors = [];
+    let el = this.#wrapper.parentElement;
+    while (el && el !== document.documentElement) {
+      const style = getComputedStyle(el);
+      const clipsX = style.overflowX !== 'visible';
+      const clipsY = style.overflowY !== 'visible';
+      if (clipsX || clipsY) {
+        this.#clippingAncestors.push({ el, clipsX, clipsY });
+      }
+      el = el.parentElement;
+    }
+  }
+
+  #isInputInView() {
+    if (!this.#wrapper?.isConnected) return false;
+    const rect = this.#wrapper.getBoundingClientRect();
+
+    if (rect.bottom <= 0 || rect.top >= window.innerHeight ||
+        rect.right <= 0 || rect.left >= window.innerWidth) {
+      return false;
+    }
+
+    for (const { el, clipsX, clipsY } of this.#clippingAncestors) {
+      if (!el.isConnected) return false;
+      const box = el.getBoundingClientRect();
+      if (clipsY && (rect.bottom <= box.top || rect.top >= box.bottom)) return false;
+      if (clipsX && (rect.right <= box.left || rect.left >= box.right)) return false;
+    }
+
+    return true;
   }
 
   #focusFirstDay() {

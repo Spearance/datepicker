@@ -42,12 +42,14 @@
       color: #374151;
     }
     section.card kbd {
+      display: inline-block;
       background: #111827;
       color: #fff;
       border-radius: 4px;
       padding: 1px 6px;
       font-size: 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.4;
     }
 
     .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -150,8 +152,9 @@
   <div class="container">
     <h1>DatePicker — примеры использования</h1>
     <p class="lead">
-      Демонстрация возможностей календаря: базовый сценарий, ограничения дат, ручной ввод,
-      отключённое поле, скроллируемый контейнер, модальное окно с обработкой <kbd>ESC</kbd>,
+      Демонстрация календаря: базовый сценарий, открытие по <kbd>↓</kbd>,
+      ограничения дат, только выбор из календаря, readonly, disabled,
+      скроллируемый контейнер, модальное окно с обработкой <kbd>ESC</kbd>,
       колбэки и программное API.
     </p>
 
@@ -160,8 +163,8 @@
       <section class="card">
         <h2>1. Базовый сценарий</h2>
         <p class="hint">
-          Кликните на иконку справа от поля или введите дату вручную в формате
-          <code>дд.мм.гггг</code>.
+          Кликните на иконку справа от поля, нажмите <kbd>↓</kbd> при фокусе
+          в поле или введите дату вручную в формате <code>дд.мм.гггг</code>.
         </p>
         <div class="row">
           <input type="text" class="ui-date" id="dp-basic" placeholder="дд.мм.гггг">
@@ -171,8 +174,8 @@
       <section class="card">
         <h2>2. Ограничение диапазона</h2>
         <p class="hint">
-          Доступны даты от <b>-7</b> до <b>+30</b> дней от сегодня. Навигация за пределы
-          диапазона блокируется, запрещённые дни зачёркнуты и недоступны.
+          Доступны даты от <b>-7</b> до <b>+30</b> дней от сегодня. Навигация
+          за пределы диапазона блокируется, запрещённые дни зачёркнуты.
         </p>
         <div class="row">
           <input type="text" class="ui-date" id="dp-range" placeholder="дд.мм.гггг">
@@ -180,21 +183,34 @@
       </section>
 
       <section class="card">
-        <h2>3. Только выбор из календаря</h2>
+        <h2>3. Только выбор из календаря (<code>allowManualInput: false</code>)</h2>
         <p class="hint">
-          Опция <code>allowManualInput: false</code>: поле становится
-          <code>readonly</code> и открывается по клику.
+          Ввод с клавиатуры заблокирован, но календарь <b>открывается</b>
+          по клику на поле, иконке или <kbd>↓</kbd>. Дата меняется только
+          через выбор в календаре.
         </p>
         <div class="row">
-          <input type="text" class="ui-date" id="dp-readonly" placeholder="дд.мм.гггг">
+          <input type="text" class="ui-date" id="dp-picker-only" placeholder="дд.мм.гггг">
         </div>
       </section>
 
       <section class="card">
-        <h2>4. Отключённое поле</h2>
+        <h2>4. Только для чтения (<code>readonly</code>)</h2>
         <p class="hint">
-          Стандартный атрибут <code>disabled</code>: клики игнорируются,
-          оформление приглушено.
+          Атрибут <code>readonly</code>: календарь <b>не открывается</b> ни по
+          клику, ни по иконке, ни по <kbd>↓</kbd>. Значение зафиксировано и не
+          может быть изменено. Триггер визуально приглушён и не кликабелен.
+        </p>
+        <div class="row">
+          <input type="text" class="ui-date" id="dp-readonly" value="15.03.2025" readonly>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5. Отключённое поле (<code>disabled</code>)</h2>
+        <p class="hint">
+          Стандартный атрибут <code>disabled</code>: клики и <kbd>↓</kbd>
+          игнорируются, поле приглушено, недоступно для фокуса.
         </p>
         <div class="row">
           <input type="text" class="ui-date" id="dp-disabled" placeholder="дд.мм.гггг" disabled>
@@ -202,25 +218,25 @@
       </section>
 
       <section class="card">
-        <h2>5. Внутри скроллируемого контейнера</h2>
+        <h2>6. Внутри скроллируемого контейнера</h2>
         <p class="hint">
-          Откройте календарь и прокрутите блок: календарь не обрезается
-          и пересчитывает позицию.
+          Откройте календарь и прокрутите блок: календарь следует за полем.
+          Если поле полностью скрывается за границей контейнера, календарь
+          закрывается автоматически. Прокрутите обратно и откройте снова.
         </p>
         <div class="scroll-box">
           <div style="margin-bottom: 16px">
             <input type="text" class="ui-date" id="dp-scroll" placeholder="дд.мм.гггг">
           </div>
           <p style="font-size: 12px; color: #6b7280; margin: 0 0 12px">
-            Прокрутите вниз, чтобы проверить, что календарь следует за полем
-            и не обрезается контейнером.
+            Прокрутите вниз до конца: поле скроется, календарь закроется.
           </p>
           <div class="filler"></div>
         </div>
       </section>
 
       <section class="card">
-        <h2>6. Модальное окно с ESC и клонируемой формой</h2>
+        <h2>7. Модальное окно с ESC и клонируемой формой</h2>
         <p class="hint">
           Откройте модалку → откройте календарь → нажмите <kbd>ESC</kbd>.
           Закроется только календарь, модалка останется. Повторный <kbd>ESC</kbd>
@@ -235,9 +251,10 @@
       </section>
 
       <section class="card">
-        <h2>7. Колбэки onChange и onDateChange</h2>
+        <h2>8. Колбэки onChange и onDateChange</h2>
         <p class="hint">
-          Значения, полученные из колбэков, появятся ниже после выбора даты.
+          Значения, полученные из колбэков, появятся ниже после выбора даты
+          или после полного ручного ввода.
         </p>
         <div class="row">
           <input type="text" class="ui-date" id="dp-callbacks" placeholder="дд.мм.гггг">
@@ -246,10 +263,12 @@
       </section>
 
       <section class="card">
-        <h2>8. Программное API</h2>
+        <h2>9. Программное API</h2>
         <p class="hint">
           Методы: <code>setDate()</code>, <code>getDate()</code>,
           <code>getValue()</code>, <code>open()</code>, <code>destroy()</code>.
+          Кнопка <b>open()</b> работает даже из внешней кнопки — календарь
+          открывается и не закрывается тем же кликом.
         </p>
         <div class="row">
           <input type="text" class="ui-date" id="dp-api" placeholder="дд.мм.гггг">
@@ -301,9 +320,11 @@
       maxDate: '+30',
     });
 
-    new DatePicker(document.getElementById('dp-readonly'), {
+    new DatePicker(document.getElementById('dp-picker-only'), {
       allowManualInput: false,
     });
+
+    new DatePicker(document.getElementById('dp-readonly'));
 
     new DatePicker(document.getElementById('dp-disabled'));
 
