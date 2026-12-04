@@ -129,7 +129,6 @@ const picker = new DatePicker(inputElement, userConfig?);
 | **`picker.setDate(date)`** | установить дату. Принимает: `Date`, `'DD.MM.YYYY'`, `'YYYY-MM-DD'`, `null` или невалидное значение — очищает поле. Значение вне `minDate`/`maxDate` игнорируется. После установки вызываются `syncInputs()` и `onChange` (если календарь открыт — перерисовывается). |
 | **`picker.destroy()`** | полностью разобрать инстанс |
 | **`picker.hiddenInput`** (геттер) | ссылка на скрытый `<input type="hidden">` |
-
 | Статические методы | |
 | **`DatePicker.initAll(userConfig?)`** | инициализировать все `input.ui-date`, у которых ещё нет инстанса |
 | **`DatePicker.destroyAll()`** | уничтожить все активные инстансы |
