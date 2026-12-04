@@ -113,7 +113,11 @@ new DatePicker(input, {
 
 ### Методы инстанса
 
-**`const picker = new DatePicker(inputElement, userConfig?)`** — создать инстанс. Бросает `TypeError`, если передан не `HTMLInputElement`.
+```javascript
+const picker = new DatePicker(inputElement, userConfig?);
+```
+
+Создать инстанс (экземпляр класса). Бросает `TypeError`, если передан не `HTMLInputElement`.
 
 | Метод | Описание |
 |-------|----------|
@@ -126,15 +130,10 @@ new DatePicker(input, {
 | **`picker.destroy()`** | полностью разобрать инстанс |
 | **`picker.hiddenInput`** (геттер) | ссылка на скрытый `<input type="hidden">` |
 
----
-
-## Статические методы
-
-**`DatePicker.initAll(userConfig?)`** — инициализировать все `input.ui-date`, у которых ещё нет инстанса.
-
-**`DatePicker.destroyAll()`** — уничтожить все активные инстансы.
-
-**`DatePicker.isAnyOpen()`** — вернуть `true`, если хотя бы один календарь сейчас открыт. Удобно для модалок, слушающих `Escape`.
+| Статические методы | |
+| **`DatePicker.initAll(userConfig?)`** | инициализировать все `input.ui-date`, у которых ещё нет инстанса |
+| **`DatePicker.destroyAll()`** | уничтожить все активные инстансы |
+| **`DatePicker.isAnyOpen()`** | вернуть `true`, если хотя бы один календарь сейчас открыт. Удобно для модалок, слушающих `Escape` |
 
 ---
 
@@ -149,7 +148,7 @@ new DatePicker(input, {
 
 ### Как закрыть
 
-- Клик вне wrapper и календаря.
+- Клик вне календаря.
 - Клавиша `Escape` — перехватывается в capture-фазе на `document`, гасится `stopImmediatePropagation()`, чтобы не закрывать родительскую модалку.
 - Выбор даты в календаре.
 - Поле стало `disabled` или `readonly` — через `MutationObserver`.
