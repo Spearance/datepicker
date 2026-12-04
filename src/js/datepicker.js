@@ -78,9 +78,9 @@ export default class DatePicker {
     if (!this.#input.isConnected) { this.destroy(); return; }
     if (this.#input.disabled || this.#input.readOnly) return;
     if (this.#isOpen) return;
-
+  
     this.#isOpen = true;
-
+  
     this.#mountCalendar();
     this.#calendar.hidden = false;
     this.#renderCalendar();
@@ -88,7 +88,10 @@ export default class DatePicker {
     this.#calendar.classList.add('is-open');
     this.#triggerBtn.setAttribute('aria-expanded', 'true');
     this.#focusFirstDay();
-    this.#bindDocEvents();
+  
+    queueMicrotask(() => {
+      if (this.#isOpen) this.#bindDocEvents();
+    });
   }
 
   close() {
